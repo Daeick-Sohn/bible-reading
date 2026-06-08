@@ -318,7 +318,7 @@
 
   <footer>
     기록은 이 현황판을 여는 모든 사람에게 공개됩니다.<br>
-    <button class="ghost" id="resetBtn">전체 기록 초기화 (관리자용)</button>
+    <button class="ghost" id="resetBtn" style="display:none">전체 기록 초기화 (관리자용)</button>
   </footer>
 </div>
 
@@ -661,4 +661,11 @@ setInterval(tickCountdown,1000); tickCountdown();
   await refresh();
   setInterval(refresh,6000);
 })();
+function syncAdmin(){
+  const on=(location.hash||"").toLowerCase().includes("admin");
+  const rb=document.getElementById("resetBtn");
+  if(rb) rb.style.display = on ? "inline-block" : "none";
+}
+window.addEventListener("hashchange",syncAdmin);
+syncAdmin();  
 </script>
