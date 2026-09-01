@@ -273,15 +273,15 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">신약성경 · 개역한글판</div>
-    <h1><span class="accent">좁은문</span><br><span class="t2">신약성경 읽기 대회</span></h1>
-    <div class="subtitle">마태복음에서 요한계시록까지, 함께 달리는 260장</div>
-    <div class="verse">“좁은 문으로 들어가라” — 마태복음 7:13</div>
+    <h1><span class="accent" id="tAccent">좁은문</span><br><span class="t2" id="tSub">신구약 통독 대회</span></h1>
+    <div class="subtitle" id="subtitle">창세기에서 요한계시록까지, 함께 달리는 1189장</div>
+    <div class="verse" id="verse">“좁은 문으로 들어가라” — 마태복음 7:13</div>
   </header>
 
   <div class="countdown" id="countdown">
     <div class="cd-top">
       <span class="cd-label" id="cdLabel">대회 마감까지</span>
-      <span class="cd-period">2026. 6. 1. ~ 7. 31.</span>
+      <span class="cd-period" id="cdPeriod">2026. 9. 1. ~ 12. 31.</span>
     </div>
     <div class="cd-units" id="cdUnits">
       <div class="cd-unit"><span class="cd-num" id="cdD">--</span><span class="cd-u">일</span></div>
@@ -360,7 +360,35 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===== 신약 27권 (개역한글판) · 장수 ===== */
+/* ============================================================
+   대회 설정  ▼▼▼  다음 대회에 재사용할 땐 여기만 바꾸면 됩니다
+   ============================================================
+   - season   : 대회 구분 코드(영문·숫자만, 새 대회마다 새로!). 지난 대회 기록과 자동 분리됩니다.
+   - scope    : "nt" = 신약만(260장) / "full" = 신구약 전체(1189장)
+   - start/end: 대회 기간. end 당일 밤 12시까지 포함됩니다.
+*/
+const CONFIG = {
+  season:      "2026H2",
+  titleAccent: "좁은문",
+  titleSub:    "신구약 통독 대회",
+  scope:       "full",
+  start:       "2026-09-01",
+  end:         "2026-12-31",
+  verse:       "\u201c좁은 문으로 들어가라\u201d \u2014 마태복음 7:13"
+};
+/* ============================================================ */
+
+/* ===== 성경 66권 (개역한글판) · 장수 ===== */
+const OT = [
+  ["창세기",50],["출애굽기",40],["레위기",27],["민수기",36],["신명기",34],
+  ["여호수아",24],["사사기",21],["룻기",4],["사무엘상",31],["사무엘하",24],
+  ["열왕기상",22],["열왕기하",25],["역대상",29],["역대하",36],["에스라",10],
+  ["느헤미야",13],["에스더",10],["욥기",42],["시편",150],["잠언",31],
+  ["전도서",12],["아가",8],["이사야",66],["예레미야",52],["예레미야애가",5],
+  ["에스겔",48],["다니엘",12],["호세아",14],["요엘",3],["아모스",9],
+  ["오바댜",1],["요나",4],["미가",7],["나훔",3],["하박국",3],
+  ["스바냐",3],["학개",2],["스가랴",14],["말라기",4]
+];
 const NT = [
   ["마태복음",28],["마가복음",16],["누가복음",24],["요한복음",21],["사도행전",28],
   ["로마서",16],["고린도전서",16],["고린도후서",13],["갈라디아서",6],["에베소서",6],
@@ -369,16 +397,18 @@ const NT = [
   ["베드로전서",5],["베드로후서",3],["요한일서",5],["요한이서",1],["요한삼서",1],
   ["유다서",1],["요한계시록",22]
 ];
-const TOTAL = 260;
+const BOOKS = CONFIG.scope==="nt" ? NT.slice() : OT.concat(NT);
+const TOTAL = BOOKS.reduce((s,b)=>s+b[1],0);
 const offset = []; // 각 권 시작 전까지의 누적 장수
-NT.reduce((acc,b,i)=>{offset[i]=acc;return acc+b[1];},0);
+BOOKS.reduce((acc,b,i)=>{offset[i]=acc;return acc+b[1];},0);
 
 function chaptersOf(bookIdx, chap){ return Math.min(offset[bookIdx]+chap, TOTAL); }
 function locate(read){
   if(read<=0) return "출발 대기";
-  if(read>=TOTAL) return "요한계시록 22장 · 완주!";
-  for(let i=NT.length-1;i>=0;i--){ if(read>offset[i]) return NT[i][0]+" "+(read-offset[i])+"장"; }
-  return "마태복음 1장";
+  const last=BOOKS[BOOKS.length-1];
+  if(read>=TOTAL) return last[0]+" "+last[1]+"장 · 완주!";
+  for(let i=BOOKS.length-1;i>=0;i--){ if(read>offset[i]) return BOOKS[i][0]+" "+(read-offset[i])+"장"; }
+  return BOOKS[0][0]+" 1장";
 }
 
 /* ===== 40명까지 확실히 구분되는 색 (황금각 색상 분배) ===== */
@@ -391,7 +421,7 @@ function idHue(id){ let h=0; const s=id||""; for(let k=0;k<s.length;k++) h=(h*31
      Supabase → Settings → API Keys 의 anon/public 키로 바꾸세요.
    ============================================================ */
 const SUPABASE_URL      = "https://tmdeiqgqpbsazoihuiye.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_FKkCb7S16XEayp7HlE-1aw_TkJlcE3s";
+const SUPABASE_ANON_KEY = "YOUR-PUBLIC-ANON-KEY";
 /* ============================================================ */
 
 const SB_READY = window.supabase
@@ -399,9 +429,10 @@ const SB_READY = window.supabase
   && !/YOUR-PROJECT-REF|YOUR-PUBLIC-ANON-KEY/.test(SUPABASE_URL + SUPABASE_ANON_KEY);
 const sb = SB_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-/* 이 기기에서 "나"를 기억 */
-function getMeId(){ try{ return localStorage.getItem("jbn_me_id")||null; }catch(e){ return null; } }
-function setMeId(v){ try{ v?localStorage.setItem("jbn_me_id",v):localStorage.removeItem("jbn_me_id"); }catch(e){} }
+/* 이 기기에서 "나"를 기억 (대회 시즌별로 구분) */
+const SEASON = CONFIG.season;
+function getMeId(){ try{ return localStorage.getItem("jbn_me_"+SEASON)||null; }catch(e){ return null; } }
+function setMeId(v){ try{ v?localStorage.setItem("jbn_me_"+SEASON,v):localStorage.removeItem("jbn_me_"+SEASON); }catch(e){} }
 
 /* DB row(스네이크) → 앱 객체(카멜) 변환 */
 function rowToRunner(r){ return {id:r.id,name:r.name,bookIndex:r.book_index,chapter:r.chapter,
@@ -413,9 +444,9 @@ let boundExisting=false;  // 기존 주자를 선택해 편집 중인지
 /* ===== 폼 초기화 ===== */
 const bookSel=document.getElementById("bookSel");
 const chapSel=document.getElementById("chapSel");
-NT.forEach((b,i)=>{const o=document.createElement("option");o.value=i;o.textContent=b[0];bookSel.appendChild(o);});
+BOOKS.forEach((b,i)=>{const o=document.createElement("option");o.value=i;o.textContent=b[0];bookSel.appendChild(o);});
 function fillChapters(){
-  const n=NT[+bookSel.value][1]; chapSel.innerHTML="";
+  const n=BOOKS[+bookSel.value][1]; chapSel.innerHTML="";
   for(let c=1;c<=n;c++){const o=document.createElement("option");o.value=c;o.textContent=c+"장";chapSel.appendChild(o);}
 }
 fillChapters();
@@ -423,7 +454,7 @@ function updatePreview(){
   const read=chaptersOf(+bookSel.value,+chapSel.value);
   const pct=Math.round(read/TOTAL*100);
   document.getElementById("preview").innerHTML=
-    `현재 위치: <b>${NT[+bookSel.value][0]} ${chapSel.value}장</b> · 260장 중 <b>${read}장</b> 완료 (<b>${pct}%</b>)`;
+    `현재 위치: <b>${BOOKS[+bookSel.value][0]} ${chapSel.value}장</b> · ${TOTAL}장 중 <b>${read}장</b> 완료 (<b>${pct}%</b>)`;
 }
 bookSel.addEventListener("change",()=>{fillChapters();updatePreview();});
 chapSel.addEventListener("change",updatePreview);
@@ -433,7 +464,7 @@ updatePreview();
 async function loadRoster(){
   if(!sb) return [];
   try{
-    const {data,error}=await sb.from("runners").select("*");
+    const {data,error}=await sb.from("runners").select("*").like("id", SEASON+"-%");
     if(error||!data) return [];
     return data.map(rowToRunner);
   }catch(e){ return []; }
@@ -456,9 +487,9 @@ function runnerSVG(color,done){
       </g>
     </svg></div>`;
 }
-const MILES=[
-  {at:89,label:"복음서"},{at:117,label:"사도행전"},{at:204,label:"바울서신"}
-];
+const MILES = CONFIG.scope==="nt"
+  ? [{at:89,label:"복음서"},{at:117,label:"사도행전"},{at:204,label:"바울서신"}]
+  : [{at:187,label:"오경"},{at:436,label:"역사서"},{at:929,label:"구약 끝"},{at:1018,label:"복음서"}];
 function render(runners){
   // stats
   const total=runners.reduce((s,r)=>s+r.chaptersRead,0);
@@ -565,7 +596,7 @@ document.getElementById("saveBtn").addEventListener("click",async()=>{
   let id=myId, color;
   const existing=id?runners.find(r=>r.id===id):null;
   if(existing) color=existing.color;
-  if(!id){ id="r_"+Date.now()+"_"+Math.random().toString(36).slice(2,7); myId=id; setMeId(id); }
+  if(!id){ id=SEASON+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); myId=id; setMeId(id); }
   if(!color) color=hueColor(runners.length);
 
   const rec={id,name,book_index:+bookSel.value,chapter:+chapSel.value,
@@ -580,7 +611,7 @@ document.getElementById("saveBtn").addEventListener("click",async()=>{
   closeModal();
   showToast(done
     ? `🎉 <b>${escapeHtml(name)}</b>님 완주! 끝까지 달리셨어요 — 현재 <b>${rank}위</b>`
-    : `✓ <b>${escapeHtml(name)}</b>님 기록 완료 · ${NT[+bookSel.value][0]} ${chapSel.value}장 — 현재 <b>${rank}위</b>`);
+    : `✓ <b>${escapeHtml(name)}</b>님 기록 완료 · ${BOOKS[+bookSel.value][0]} ${chapSel.value}장 — 현재 <b>${rank}위</b>`);
   render(after);
   highlightMe();
 });
@@ -612,16 +643,27 @@ document.getElementById("switchBtn").addEventListener("click",async()=>{
 document.getElementById("resetBtn").addEventListener("click",async()=>{
   if(!sb){ return; }
   if(!confirm("모든 참가자의 기록을 삭제할까요? 되돌릴 수 없습니다.")) return;
-  try{ await sb.from("runners").delete().neq("id","__none__"); }catch(e){}
+  try{ await sb.from("runners").delete().like("id", SEASON+"-%"); }catch(e){}
   setMeId(null);
   myId=null; document.getElementById("nameIn").value="";
   document.getElementById("switchBtn").style.display="none";
   await refresh();
 });
 
-/* ===== 카운트다운 (2026.6.1 ~ 7.31) ===== */
-const CD_START=new Date(2026,5,1,0,0,0);   // 6월 1일 0시
-const CD_END=new Date(2026,7,1,0,0,0);     // 7월 31일 자정 마감(31일 포함)
+/* 관리자 전용: 주소 끝에 #admin 이 있을 때만 초기화 버튼이 보임 */
+function syncAdmin(){
+  const on=(location.hash||"").toLowerCase().includes("admin");
+  const rb=document.getElementById("resetBtn");
+  if(rb) rb.style.display = on ? "inline-block" : "none";
+}
+window.addEventListener("hashchange",syncAdmin);
+syncAdmin();
+
+/* ===== 카운트다운 (CONFIG 기간 기준) ===== */
+function parseYMD(s){ const p=s.split("-").map(Number); return new Date(p[0],p[1]-1,p[2],0,0,0); }
+function fmtYMD(d){ return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`; }
+const CD_START=parseYMD(CONFIG.start);
+const CD_END=new Date(parseYMD(CONFIG.end).getTime()+86400000); // 마감일 밤 12시까지 포함
 function pad2(n){return String(n).padStart(2,"0");}
 function tickCountdown(){
   const now=new Date();
@@ -642,6 +684,20 @@ function tickCountdown(){
 }
 setInterval(tickCountdown,1000); tickCountdown();
 
+/* ===== 제목·부제·기간 등 CONFIG 반영 ===== */
+function applyBranding(){
+  document.getElementById("tAccent").textContent=CONFIG.titleAccent;
+  document.getElementById("tSub").textContent=CONFIG.titleSub;
+  document.getElementById("subtitle").textContent=
+    `${BOOKS[0][0]}에서 ${BOOKS[BOOKS.length-1][0]}까지, 함께 달리는 ${TOTAL}장`;
+  document.getElementById("verse").textContent=CONFIG.verse;
+  const endIncl=parseYMD(CONFIG.end);
+  document.getElementById("cdPeriod").textContent=
+    `${fmtYMD(CD_START)} ~ ${endIncl.getMonth()+1}. ${endIncl.getDate()}.`;
+  document.title=`${CONFIG.titleAccent} ${CONFIG.titleSub}`;
+}
+applyBranding();
+
 /* ===== 시작 ===== */
 (async function init(){
   if(!sb){
@@ -661,11 +717,4 @@ setInterval(tickCountdown,1000); tickCountdown();
   await refresh();
   setInterval(refresh,6000);
 })();
-function syncAdmin(){
-  const on=(location.hash||"").toLowerCase().includes("admin");
-  const rb=document.getElementById("resetBtn");
-  if(rb) rb.style.display = on ? "inline-block" : "none";
-}
-window.addEventListener("hashchange",syncAdmin);
-syncAdmin();  
 </script>
